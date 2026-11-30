@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pulse - Red Social</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    .post-card {
+      transition: all 0.2s ease;
+    }
+    
+    .post-card:hover {
+      transform: translateY(-1px);
+    }
+    
+    .like-btn.liked {
+      color: #ef4444;
+    }
+    
+    .like-btn.liked i {
+      animation: heartBeat 0.3s ease;
+    }
+    
+    @keyframes heartBeat {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 3px;
+    }
+    
+    .dark ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+    
+    /* Mobile bottom nav */
+    @media (max-width: 768px) {
+      .main-content {
+        padding-bottom: 80px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-200">
+  
+  <!-- Navbar -->
+  <nav class="sticky top-0 z-50 bg-white/80 dark:bg-gray-800/80 backdrop-blur-lg border-b border-gray-200 dark:border-gray-700">
+    <div class="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center">
+          <i class="fas fa-bolt text-white text-sm"></i>
+        </div>
+        <span class="font-bold text-xl tracking-tight">Pulse</span>
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <button id="theme-toggle" class="w-9 h-9 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center justify-center transition">
+          <i class="fas fa-moon dark:hidden"></i>
+          <i class="fas fa-sun hidden dark:block"></i>
+        </button>
+        <div id="nav-user" class="hidden items-center gap-2">
+          <img id="nav-avatar" src="" alt="avatar" class="w-8 h-8 rounded-full object-cover border-2 border-primary-500" />
+          <span id="nav-username" class="text-sm font-medium hidden sm:block"></span>
+          <button id="logout-btn" class="text-sm text-red-500 hover:text-red-600 ml-1">
+            <i class="fas fa-sign-out-alt"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-2xl mx-auto px-4 py-6 main-content">
+    
+    <!-- Auth Section -->
+    <div id="auth-section" class="fade-in">
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 sm:p-8">
+        <div class="text-center mb-6">
+          <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center mb-4">
+            <i class="fas fa-bolt text-white text-2xl"></i>
+          </div>
+          <h1 class="text-2xl font-bold">Bienvenido a Pulse</h1>
+          <p class="text-gray-500 dark:text-gray-400 mt-1">La red social simple y rápida</p>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="flex mb-6 bg-gray-100 dark:bg-gray-700 rounded-xl p-1">
+          <button id="tab-login" class="flex-1 py-2 rounded-lg text-sm font-medium bg-white dark:bg-gray-600 shadow-sm transition">
+            Iniciar sesión
+          </button>
+          <button id="tab-register" class="flex-1 py-2 rounded-lg text-sm font-medium text-gray-500 dark:text-gray-400 transition">
+            Registrarse
+          </button>
+        </div>
+        
+        <!-- Login Form -->
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Usuario</label>
+            <input type="text" id="login-username" required
+              class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
+              placeholder="tu_usuario" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Contraseña</label>
+            <input type="password" id="login-password" required
+              class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
+              placeholder="••••••••" />
+          </div>
+          <button type="submit"
+            class="w-full py-3 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-semibold transition active:scale-[0.98]">
+            Entrar
+          </button>
+        </form>
+        
+        <!-- Register Form -->
+        <form id="register-form" class="space-y-4 hidden">
+          <div>
+            <label class="block text-sm font-medium mb-1">Nombre completo</label>
+            <input type="text" id="reg-name" required
+              class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
+              placeholder="Tu nombre" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Usuario</label>
+            <input type="text" id="reg-username" required
+              class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
+              placeholder="elige_un_usuario" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Contraseña</label>
+            <input type="password" id="reg-password" required minlength="4"
+              class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
+              placeholder="Mínimo 4 caracteres" />
+          </div>
+          <button type="submit"
+            class="w-full py-3 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-semibold transition active:scale-[0.98]">
+            Crear cuenta
+          </button>
+        </form>
+        
+        <p id="auth-error" class="text-red-500 text-sm text-center mt-4 hidden"></p>
+      </div>
+    </div>
+    
+    <!-- App Section (when logged in) -->
+    <div id="app-section" class="class="hidden">
+      
+      <!-- Create Post -->
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 mb-6">
+        <div class="flex gap-3">
+          <img id="create-avatar" src="" alt="avatar" class="w-10 h-10 rounded-full object-cover flex-shrink-0" />
+          <div class="flex-1">
+            <textarea id="post-content" rows="3" maxlength="500"
+              class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none transition"
+              placeholder="¿Qué estás pensando?"></textarea>
+            <div class="flex items-center justify-between mt-3">
+              <span id="char-count" class="text-xs text-gray-400">0/500</span>
+              <button id="post-btn"
+                class="px-5 py-2 rounded-full bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                Publicar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Feed -->
+      <div id="feed" class="space-y-4">
+        <!-- Posts will be rendered here -->
+      </div>
+      
+      <!-- Empty state -->
+      <div id="empty-feed" class="text-center py-12 hidden">
+        <div class="w-16 h-16 mx-auto rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
+          <i class="fas fa-comments text-2xl text-gray-400"></i>
+        </div>
+        <p class="text-gray-500 dark:text-gray-400">Aún no hay publicaciones</p>
+        <p class="text-sm text-gray-400 mt-1">¡Sé el primero en publicar algo!</p>
+      </div>
+    </div>
+  </main>
+  
+  <!-- Mobile Bottom Nav -->
+  <nav id="mobile-nav" class="fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-gray-800/90 backdrop-blur-lg border-t border-gray-200 dark:border-gray-700 md:hidden z-50 hidden">
+    <div class="flex justify-around items-center h-16">
+      <button class="flex flex-col items-center gap-1 text-primary-500">
+        <i class="fas fa-home text-lg"></i>
+        <span class="text-xs">Inicio</span>
+      </button>
+      <button id="mobile-create" class="flex flex-col items-center gap-1 text-gray-500 dark:text-gray-400">
+        <div class="w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center -mt-4 shadow-lg">
+          <i class="fas fa-plus text-white"></i>
+        </div>
+      </button>
+      <button id="mobile-profile" class="flex flex-col items-center gap-1 text-gray-500 dark:text-gray-400">
+        <i class="fas fa-user text-lg"></i>
+        <span class="text-xs">Perfil</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 px-5 py-3 rounded-full bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    Mensaje
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
